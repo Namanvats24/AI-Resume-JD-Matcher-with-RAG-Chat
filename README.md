@@ -1,4 +1,23 @@
-# AI Resume/JD Matcher with RAG Chat
+<div align="center">
+
+# 🎯 AI Resume/JD Matcher with RAG Chat
+
+**Upload a resume, paste a job description, and get a match score, missing keywords, grounded improvement suggestions, and a chat to improve your resume.**
+
+<br>
+
+<img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+<img src="https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white" alt="LangChain" />
+<img src="https://img.shields.io/badge/HuggingFace-FFD21E?style=flat-square&logo=huggingface&logoColor=black" alt="HuggingFace" />
+<img src="https://img.shields.io/badge/ChromaDB-ffb86c?style=flat-square" alt="ChromaDB" />
+<img src="https://img.shields.io/badge/Groq-F55036?style=flat-square" alt="Groq" />
+<img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit" />
+
+</div>
+
+---
+
+## ✨ What it does
 
 Upload a resume (PDF), paste a job description, and get:
 
@@ -7,9 +26,9 @@ Upload a resume (PDF), paste a job description, and get:
 - **improvement suggestions** that point to the exact resume excerpt they refer to
 - a **chat** (RAG with message history) to ask follow-up questions like *"How can I improve my projects section for this job?"*
 
-Visitors do not need an API key. The app uses the owner’s server-side Groq key. Resume PDFs are temporarily written to disk for parsing and then deleted. Relevant resume and job description text is sent to Groq for AI processing.
+Visitors do not need an API key. The app uses the owner's server-side Groq key. Resume PDFs are temporarily written to disk for parsing and then deleted. Relevant resume and job description text is sent to Groq for AI processing.
 
-## How it works
+## ⚙️ How it works
 
 ```
 Resume PDF -> chunks -> HuggingFace embeddings -> Chroma (in memory)
@@ -26,17 +45,13 @@ Job description -> chunks -> embeddings
               (rewrite question -> retrieve -> answer with [Chunk n] citations)
 ```
 
-**Score design.** Small embedding models only read ~256 tokens, so a whole resume is not
-embedded in one go. Each job-description chunk is matched to its most similar resume chunk,
-and those best similarities are averaged, then scaled to 0-100 (`SIM_LOW`/`SIM_HIGH` in
-`src/config.py`). Overall score = 60% semantic similarity + 40% keyword coverage.
-It is a guide, not a verdict.
+**Score design.** Small embedding models only read about 256 tokens, so a whole resume is not embedded in one go. Each job-description chunk is matched to its most similar resume chunk, and those best similarities are averaged, then scaled to 0-100 (`SIM_LOW` / `SIM_HIGH` in `src/config.py`). Overall score = 60% semantic similarity + 40% keyword coverage. It is a guide, not a verdict.
 
-## Tech stack
+## 🛠️ Tech stack
 
-Python, LangChain, HuggingFace embeddings (`all-MiniLM-L6-v2`), Chroma, Groq (LLM), Streamlit.
+Python, LangChain, HuggingFace embeddings (`all-MiniLM-L6-v2`), Chroma, Groq (LLM), Pydantic, Streamlit.
 
-## Project structure
+## 📁 Project structure
 
 ```
 app.py              Streamlit UI
@@ -49,7 +64,9 @@ src/llm.py          LLM factory
 tests/              unit tests (no API key needed)
 ```
 
-## Run locally
+## 💻 Run locally
+
+Requires **Python 3.10 or newer**.
 
 ```bash
 git clone https://github.com/Namanvats24/AI-Resume-JD-Matcher-with-RAG-Chat.git
@@ -60,13 +77,26 @@ venv\Scripts\activate          # Windows
 # source venv/bin/activate     # Mac/Linux
 
 pip install -r requirements.txt
+```
+
+Add your Groq API key (get one at https://console.groq.com) in **one** of two ways:
+
+```bash
+# Option 1: a .env file in the project folder
+echo 'GROQ_API_KEY=your_key' > .env
+
+# Option 2: Streamlit secrets
 mkdir -p .streamlit
-# Create .streamlit/secrets.toml with GROQ_API_KEY = "your_key"
+echo 'GROQ_API_KEY = "your_key"' > .streamlit/secrets.toml
+```
+
+Then start the app:
+
+```bash
 streamlit run app.py
 ```
 
-App owners can get an API key at https://console.groq.com. The default model is `openai/gpt-oss-120b`;
-override it with `GROQ_MODEL` in `.env` (see https://console.groq.com/docs/models).
+The default model is `openai/gpt-oss-120b`. Override it with `GROQ_MODEL` in `.env` (see https://console.groq.com/docs/models).
 
 Quick test of the ingestion step only (no API key needed):
 
@@ -76,21 +106,21 @@ python -m src.ingest data/resume.pdf
 
 Run the tests: `pip install pytest && pytest -q`
 
-## Deploy (Streamlit Community Cloud)
+## 🚀 Deploy (Streamlit Community Cloud)
 
-1. Push this repo to GitHub (keep it public, never commit real resumes).
-2. On https://share.streamlit.io choose the repo and `app.py`.
-3. In **Advanced settings -> Secrets** add: `GROQ_API_KEY = "your_key"`.
+1. Push this repo to GitHub (keep it public and never commit real resumes).
+2. On https://share.streamlit.io choose the repo and `app.py`, and set **Python 3.11** in Advanced settings.
+3. In **Advanced settings → Secrets** add: `GROQ_API_KEY = "your_key"`.
 4. Deploy, then add the live link to this README and your resume. Visitors only upload a resume and paste a job description.
-5. Never commit `.streamlit/secrets.toml` or `.env`; add both to `.gitignore`. All visitors share the owner’s Groq quota.
+5. `.env` and `.streamlit/secrets.toml` are listed in `.gitignore`, so they are never committed. All visitors share the owner's Groq quota.
 
-## Limitations
+## ⚠️ Limitations
 
-- Scanned (image-only) PDFs are not supported; the PDF must contain selectable text.
-- The score is heuristic; embeddings capture meaning but not seniority or years of experience.
+- Scanned (image-only) PDFs are not supported. The PDF must contain selectable text.
+- The score is heuristic. Embeddings capture meaning but not seniority or years of experience.
 - LLM output can vary between runs.
 
-## Roadmap
+## 🗺️ Roadmap
 
 - [x] PDF ingestion (load, chunk, embed, store in Chroma)
 - [x] Semantic match score
@@ -100,3 +130,14 @@ Run the tests: `pip install pytest && pytest -q`
 - [x] Chat with message history
 - [ ] Live deployment
 - [ ] Evaluation of retrieval quality (RAGAS)
+
+## 👤 Author
+
+**Naman Vats**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Namanvats24-bd93f9?style=flat-square&logo=github&logoColor=white&labelColor=282a36)](https://github.com/Namanvats24)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Naman_Vats-ff79c6?style=flat-square&logo=linkedin&logoColor=white&labelColor=282a36)](https://www.linkedin.com/in/naman-vats-191954340)
+
+---
+
+<p align="center">⭐ If you like this project, give it a star! ⭐</p>
