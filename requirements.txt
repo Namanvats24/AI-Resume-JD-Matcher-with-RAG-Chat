@@ -1,0 +1,19 @@
+# CPU-only PyTorch keeps the install small (important for Streamlit Cloud)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+
+streamlit
+langchain-core
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+langchain-chroma
+langchain-groq
+sentence-transformers
+pypdf
+python-dotenv
+numpy
+pydantic
+
+# Chroma needs a newer sqlite than Streamlit Cloud ships; this fixes it (Linux only)
+pysqlite3-binary; sys_platform == "linux"

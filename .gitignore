@@ -1,0 +1,12 @@
+venv/
+.venv/
+chroma_db/
+.env
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+# Never commit real resumes (public repo!)
+data/*
+!data/.gitkeep
+
+.DS_Store
